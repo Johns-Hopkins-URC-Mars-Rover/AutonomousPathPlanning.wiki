@@ -12,33 +12,33 @@ The implementation is necessarily layered. GPS alone is globally referenced but 
 
 ```mermaid
 flowchart LR
-  GPS[L76X GPS] --> Fix[/gps/fix]
-  ICM[ICM-20948] --> Raw[/imu/data_raw + /imu/mag]
-  Raw --> Madgwick[Madgwick filter]
-  Madgwick --> Heading[/imu/data]
-  ZED[ZED 2i] --> VO[/zed/zed_node/odom]
-  ZED --> Cloud[/zed/zed_node/point_cloud/cloud_registered]
-  Wheels[Wheel controller] --> WheelOdom[/diff_drive_controller/odom]
+  GPS["L76X GPS"] --> Fix["/gps/fix"]
+  ICM["ICM-20948"] --> Raw["/imu/data_raw + /imu/mag"]
+  Raw --> Madgwick["Madgwick filter"]
+  Madgwick --> Heading["/imu/data"]
+  ZED["ZED 2i"] --> VO["/zed/zed_node/odom"]
+  ZED --> Cloud["/zed/zed_node/point_cloud/cloud_registered"]
+  Wheels["Wheel controller"] --> WheelOdom["/diff_drive_controller/odom"]
 
-  Fix --> Navsat[navsat_transform_node]
+  Fix --> Navsat["navsat_transform_node"]
   Heading --> Navsat
-  WheelOdom --> LocalEKF[Local EKF]
+  WheelOdom --> LocalEKF["Local EKF"]
   VO --> LocalEKF
   Heading --> LocalEKF
-  LocalEKF --> LocalOdom[/odometry/local]
+  LocalEKF --> LocalOdom["/odometry/local"]
 
   Fix --> Navsat
-  Navsat --> GPSOdom[/odometry/gps]
-  WheelOdom --> GlobalEKF[Global EKF]
+  Navsat --> GPSOdom["/odometry/gps"]
+  WheelOdom --> GlobalEKF["Global EKF"]
   VO --> GlobalEKF
   Heading --> GlobalEKF
   GPSOdom --> GlobalEKF
-  GlobalEKF --> GlobalOdom[/odometry/global]
+  GlobalEKF --> GlobalOdom["/odometry/global"]
 
-  Cloud --> Costmaps[Nav2 rolling costmaps]
-  LocalOdom --> Nav2[Nav2]
+  Cloud --> Costmaps["Nav2 rolling costmaps"]
+  LocalOdom --> Nav2["Nav2"]
   GlobalOdom --> Nav2
-  Nav2 --> Cmd[/diff_drive_controller/cmd_vel_unstamped]
+  Nav2 --> Cmd["/diff_drive_controller/cmd_vel_unstamped"]
   Cmd --> Wheels
 ```
 
