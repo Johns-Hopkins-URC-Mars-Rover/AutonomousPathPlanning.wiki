@@ -1,12 +1,14 @@
-# Autonomous Path Planning Wiki
+# Autonomous Navigation and Obstacle Avoidance Wiki
 
-This wiki documents the physical-rover software on the `rover-physical` branch of the JHU rover's ROS 2 workspace. It explains not only how to run the stack, but also how sensor data, localization, transforms, costmaps, planning, control, and safety behavior fit together.
+This wiki documents the physical-rover software on the `rover-physical` branch of the AutonomousPathPlanning Repository. For consistency, the rover's simulation software will be maintained in the same repository on the 'rover-simulation' branch. PS: Never merge 'rover-simulation' into main. The main branch serves as a placeholder for the most current working physical rover software. Any new additions to the physical rover software should first be tested by branching off rover-physical. Merging back into rover-physical and main will only be done via PRs that must be approved by another user. No one will directly commit to main or rover-physical.
+
+This wiki explains not only how to run the entire autonavigation stack, but also how sensor data, localization, transforms, costmaps, planning, control, and safety behavior fit together, what their expected behavior should be, and how to debug. 
 
 The intended mission is straightforward to state:
 
-> Accept a target latitude and longitude, convert it into the rover's local Cartesian `map` frame, plan around perceived obstacles, and drive the physical rover to the target.
+> Accept a target latitude and longitude, convert it into the rover's local Cartesian `map` frame, plan around perceived obstacles, and drive the physical rover to the target. In the future, we plan to extend our behavior tree with additional actions that can be triggered upon reaching a GPS waypoint. These may include executing predefined scripts for tasks such as rotating in place, scanning for ArUco tags, and performing other mission-specific operations.
 
-The implementation is necessarily layered. GPS alone is globally referenced but noisy. Wheel and visual odometry are locally smooth but drift. The IMU measures rapid motion and, after magnetic correction, establishes absolute heading. Nav2 requires a complete transform tree and a locally useful obstacle representation. This repository connects those pieces while keeping ownership of each transform and command path explicit.
+The implementation is necessarily layered. GPS alone is globally referenced but noisy (We plan on getting RTK-compatible receivers). Wheel and visual odometry are locally smooth but drift. The IMU measures motion and, after magnetic correction, establishes absolute heading. Nav2 requires a complete transform tree and a locally useful obstacle representation. This repository connects those pieces while keeping ownership of each transform and command path explicit.
 
 ## Supported stack at a glance
 
