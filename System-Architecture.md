@@ -17,7 +17,7 @@ The repository uses separation of responsibility as its main architectural rule.
 
 ## Why the system uses two EKFs
 
-The local EKF uses continuous sources and publishes `odom -> base_link`. Its pose may drift, but it should not jump. That makes it suitable for control and the local costmap.
+The local EKF fuses high-frequency sensor data from the IMU and wheel odometry to estimate the rover's position and orientation in the odom frame. It publishes the `odom -> base_link` transform, providing a smooth, continuous estimate of the rover's motion without sudden jumps. Although this estimate may accumulate drift over time due to wheel slip and sensor integration errors, its continuity makes it well-suited for local motion control, obstacle avoidance, and maintaining the local costmap.
 
 The global EKF additionally fuses GPS-derived position and publishes `map -> odom`. GPS can correct long-term drift but can also move discontinuously. Keeping the correction above `odom` preserves a smooth local frame while maintaining a globally useful `map` frame. This is the dual-filter pattern recommended by the official [`robot_localization` GPS integration guide](https://github.com/cra-ros-pkg/robot_localization/blob/rolling-devel/doc/integrating_gps.rst) and matches [REP 105](https://github.com/ros-infrastructure/rep/blob/master/rep-0105.rst).
 
@@ -42,7 +42,7 @@ ROS mobile-base convention is:
 - negative `linear.x`: physical reverse;
 - positive `angular.z`: counter-clockwise viewed from above.
 
-`rover_navigation` remaps Nav2's `/cmd_vel` directly to `/diff_drive_controller/cmd_vel_unstamped`. There is no sign-inverting relay in the physical launch path. Ordinary DWB tracking is forward-only; the behavior tree may command one short, slow reverse recovery.
+`rover_navigation` remaps Nav2's `/cmd_vel` directly to `/diff_drive_controller/cmd_vel_unstamped`. Ordinary DWB tracking is forward-only; the behavior tree may command one short, slow reverse recovery if stuck. We will have backwards motion enabled in the future after incorporating necessary sensors. 
 
 ## Physical base boundary
 
@@ -58,7 +58,7 @@ The odometry signs must match the command convention. The physical controller mu
 
 ## Startup sequence
 
-1. `robot_state_publisher` publishes fixed sensor geometry.
+1. `robot_state_publisher` publishes fixed/static sensor geometry.
 2. Hardware drivers begin publishing GPS, IMU, ZED, and wheel data.
 3. Madgwick publishes an earth-referenced `/imu/data` orientation.
 4. The local EKF establishes `odom -> base_link`.
