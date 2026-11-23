@@ -14,7 +14,7 @@ Important launch arguments:
 | `enable_gps` | `true` | Start the L76X driver |
 | `enable_zed` | `true` | Start the ZED wrapper |
 | `enable_robot_state_publisher` | `true` | Publish rover URDF transforms |
-| `enable_localization` | `false` | Start local/global EKFs and `navsat_transform` |
+| `enable_localization` | `true` | Start local/global EKFs and `navsat_transform` |
 | `use_sim_time` | `false` | Use wall/ROS time rather than Gazebo `/clock` |
 | `camera_model` | `zed2i` | Select the attached ZED model |
 | `zed_grab_frame_rate` | `30` | Camera acquisition rate |
