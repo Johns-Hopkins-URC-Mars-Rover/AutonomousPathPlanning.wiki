@@ -10,7 +10,7 @@ The intended mission is straightforward to state:
 
 The implementation is necessarily layered. GPS alone is globally referenced but noisy (We plan on getting RTK-compatible receivers). Wheel and visual odometry are locally smooth but drift. The IMU measures motion and, after magnetic correction, establishes absolute heading. Nav2 requires a complete transform tree and a locally useful obstacle representation. This repository connects those pieces while keeping ownership of each transform and command path explicit.
 
-## Supported stack at a glance
+## Navigation Stack
 
 ```mermaid
 flowchart LR
@@ -56,7 +56,7 @@ flowchart LR
 - [[Dependencies]] — ROS, system, Python, ZED SDK, and hardware dependencies.
 - [[Operations and Troubleshooting]] — verification commands and common failures.
 - [[Testing and Development]] — automated tests, recordings, and tuning workflow.
-- [[Known Limitations and Roadmap]] — what is deliberately incomplete or still needs field validation.
+- [[Known Limitations and Roadmap]] — what is still incomplete or still needs field validation.
 
 ## Repository status terminology
 
@@ -66,7 +66,7 @@ This wiki uses three labels:
 - **Optional**: useful, but launched separately or only for visualization/simulation.
 - **Archived/legacy**: retained for history and excluded from normal colcon discovery.
 
-The `src/archives/COLCON_IGNORE` marker prevents packages under `src/archives` from being built. Archived code is not part of the supported physical stack.
+The `src/archives/COLCON_IGNORE` marker prevents packages under `src/archives` from being built. Archived code is not part of the current supported physical stack.
 
 ## Conventions
 
@@ -80,4 +80,20 @@ map -> odom -> base_link -> chassis -> sensor and wheel frames
 
 ## Safety
 
-Navigation software is not an emergency-stop system. Initial motion tests should use a clear exclusion zone, a physical emergency stop, conservative speed limits, and a person able to remove motor power. Validate positive/negative wheel direction and odometry signs before enabling autonomous motion.
+This codebase is designed specifically for our rover's hardware, sensor configuration, and control architecture. While it may serve as a useful reference for other robotics projects, adapting it to a different platform requires careful consideration and validation.
+
+**Do not deploy this code directly onto a physical rover without thorough testing**. Any modifications or adaptations should first be validated systematically in simulation before progressing to controlled physical tests.
+
+Before enabling autonomous motion, ensure that:
+
+* All sensor outputs are accurate, consistent, and correctly interpreted.
+
+* Wheel rotation directions, motor commands, and odometry conventions have been verified, including positive and negative motion.
+
+* Initial movement tests are conducted in a clear, controlled area with an established exclusion zone.
+
+* Conservative speed limits are enforced to minimize the risk of unintended movement.
+
+* A functional physical emergency stop is available, with a designated operator ready to immediately disconnect motor power if necessary.
+
+* Safety should take precedence over functionality. Begin with isolated subsystem tests, progress to low-speed manual control, and only enable autonomous navigation once the rover's sensing, localization, and motion-control systems have been independently verified.
