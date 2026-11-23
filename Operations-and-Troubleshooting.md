@@ -21,7 +21,7 @@ ros2 topic hz /zed/zed_node/point_cloud/cloud_registered
 ros2 topic hz /diff_drive_controller/odom
 ```
 
-GPS may publish no usable fix indoors. That is a test-environment limitation, not necessarily a driver failure.
+GPS may publish no usable fix indoors. That is a test-environment limitation, not necessarily a driver failure. If your /gps/fix publishes nan for latitude, longitude, and altitude, this is usually due to the lack of a positional lock. Ensure your antenna has direct access to the sky to lock onto a satellite. 
 
 ### Localization and TF
 
